@@ -50,7 +50,7 @@ load_dotenv(override=True)
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-ANTHROPIC_MODEL = "claude-sonnet-4-5-20250929"
+ANTHROPIC_MODEL = "claude-sonnet-5-5"  # Sonnet 4.5 retired 2026-11-30; official replacement
 SPEC_VERSION = "1.0"
 
 # Logging
@@ -578,6 +578,19 @@ FEW_SHOT_EXAMPLES = """
 """
 
 
+
+def _message_text(message) -> str:
+    """Join text blocks; skip thinking/other blocks (Sonnet 5.5 adaptive thinking)."""
+    parts = []
+    for block in getattr(message, "content", None) or []:
+        if getattr(block, "type", None) == "text" and getattr(block, "text", None):
+            parts.append(block.text)
+    if not parts:
+        types = [getattr(b, "type", type(b).__name__) for b in (getattr(message, "content", None) or [])]
+        raise RuntimeError(f"no text block in model response (blocks={types})")
+    return "\n".join(parts).strip()
+
+
 def generate_prose(pastor_stats: dict, exemplar_matches: list, hall_averages: dict) -> dict:
     """
     Call Claude API to generate all prose sections for the dashboard.
@@ -699,7 +712,7 @@ Return ONLY valid JSON (no markdown code fences), with this exact structure:
         messages=[{"role": "user", "content": prompt}]
     )
 
-    raw_text = response.content[0].text.strip()
+    raw_text = _message_text(response)
 
     # Strip markdown code fences if present
     if raw_text.startswith("```"):

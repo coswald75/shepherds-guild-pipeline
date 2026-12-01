@@ -22,7 +22,7 @@ HTML). Chris previews, downloads, and sends.
 
 Usage:
     python3 scripts/generate_sermon_report.py <sermon_id>
-    python3 scripts/generate_sermon_report.py <sermon_id> --model claude-sonnet-4-5-20250929
+    python3 scripts/generate_sermon_report.py <sermon_id> --model claude-sonnet-5-5
 
 Output:
     output/reports/<church_slug>/<sermon_slug>.pdf
@@ -59,7 +59,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
                     datefmt="%H:%M:%S")
 log = logging.getLogger("report")
 
-DEFAULT_MODEL = "claude-sonnet-4-5-20250929"
+DEFAULT_MODEL = "claude-sonnet-5-5"
 
 # Per-preacher voice profile (kept in sync with generate_artifacts.VOICE_PROFILES).
 VOICE_PROFILES: dict[str, str] = {

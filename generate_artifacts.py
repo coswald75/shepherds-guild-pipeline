@@ -385,7 +385,7 @@ def generate_one(sermon_id: str, artifact_type: str, *, model: str, write: bool)
     )
     elapsed = time.time() - start
 
-    raw = response.content[0].text.strip()
+    raw = "\n".join(b.text for b in response.content if getattr(b, "type", None) == "text" and getattr(b, "text", None)).strip()
     repaired = _repair_json(raw)
     try:
         body = json.loads(repaired)

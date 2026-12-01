@@ -377,7 +377,7 @@ def process_batch(
             continue
 
         msg = result.message
-        raw = msg.content[0].text.strip() if msg.content else ""
+        raw = "\n".join(b.text for b in (msg.content or []) if getattr(b, "type", None) == "text" and getattr(b, "text", None)).strip()
         if not raw:
             log.warning(f"  ✗ {sermon_id} {artifact_type}: empty response body")
             failed += 1

@@ -319,7 +319,7 @@ Return ONLY JSON: [{{"unit": <unit number>, "text": "<exact line>"}}, ...]
 
 {body}"""}])
         lines = []
-        for p in _json_list(m.content[0].text):
+        for p in _json_list("\n".join(b.text for b in m.content if getattr(b, "type", None) == "text" and getattr(b, "text", None))):
             q = norm(p.get("text"))
             if len(q) > 20 and q in raw and len(lines) < per:
                 unit = next((u["unit_index"] for u in units if q in norm(u["content"])), None)
@@ -336,7 +336,7 @@ For each, copy the quoted words EXACTLY as they appear in the transcript, give t
 Return ONLY JSON: [{{"unit": <n>, "text": "<exact quoted words>", "author": <name or null>, "work": <title or null>, "as_said": <phrase or null>}}]  (return [] if none)
 
 {body}"""}])
-        cands += _json_list(m2.content[0].text)
+        cands += _json_list("\n".join(b.text for b in m2.content if getattr(b, "type", None) == "text" and getattr(b, "text", None)))
         ext, seen = [], []
         for c in cands:
             q = norm(c.get("text")).strip(" \"'"); pos = raw.find(q)
@@ -372,7 +372,7 @@ def week_json(week, R, Q, site: Path):
         listing = "\n".join(f"[{i}] {l['text']} ({s['preacher']})" for i, (s, l) in enumerate(pool))
         try:
             m = cl().messages.create(model=HAIKU, max_tokens=50, messages=[{"role": "user", "content": "Pick the single most shareable, gospel-rich line for a dashboard tile. Reply with just its number.\n\n" + listing}])
-            i = int(re.search(r"\d+", m.content[0].text).group()); s, l = pool[i]
+            i = int(re.search(r"\d+", "\n".join(b.text for b in m.content if getattr(b, "type", None) == "text" and getattr(b, "text", None))).group()); s, l = pool[i]
         except Exception: s, l = pool[0]  # noqa: E701
         feat = {"text": l["text"], "preacher": s["preacher"], "church": s["church"]}
     d = {"date": week, "region": REGION, "region_name": config.REGION_NAME, "feature": feat, "sermons": sermons}

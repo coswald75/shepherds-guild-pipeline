@@ -66,14 +66,14 @@ load_dotenv(override=True)
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-ANTHROPIC_MODEL = "claude-sonnet-4-5-20250929"
+ANTHROPIC_MODEL = "claude-sonnet-5-5"  # Sonnet 4.5 retired 2026-11-30; official replacement
 VOYAGE_MODEL = "voyage-3.5"
 VOYAGE_DIMENSIONS = 1024
 SPEC_VERSION = "v3"
 
 # Batch API pricing (50% of standard rates)
-BATCH_INPUT_COST_PER_MTOK = 1.5   # Standard is $3.0
-BATCH_OUTPUT_COST_PER_MTOK = 7.5  # Standard is $15.0
+BATCH_INPUT_COST_PER_MTOK = 1.0   # Standard is $2.0 (Sonnet 5.5)
+BATCH_OUTPUT_COST_PER_MTOK = 5.0  # Standard is $10.0 (Sonnet 5.5)
 
 # Rate limiting for embed stage
 EMBED_BATCH_SIZE = 32
@@ -158,6 +158,18 @@ log = logging.getLogger("pipeline_batch")
 # ---------------------------------------------------------------------------
 # Sonnet response shape helper
 # ---------------------------------------------------------------------------
+
+def _message_text(message) -> str:
+    """Join text blocks; skip thinking/other blocks (Sonnet 5.5 adaptive thinking)."""
+    parts = []
+    for block in getattr(message, "content", None) or []:
+        if getattr(block, "type", None) == "text" and getattr(block, "text", None):
+            parts.append(block.text)
+    if not parts:
+        types = [getattr(b, "type", type(b).__name__) for b in (getattr(message, "content", None) or [])]
+        raise RuntimeError(f"no text block in model response (blocks={types})")
+    return "\n".join(parts).strip()
+
 def _extract_json_blob(text: str) -> str:
     """Pull the JSON object out of a Sonnet response, robust to preamble +
     postamble + ```json fences.
@@ -570,7 +582,7 @@ def process_batch_results(
 
         if entry.result.type == "succeeded":
             message = entry.result.message
-            raw_text = message.content[0].text.strip()
+            raw_text = _message_text(message)
 
             # Extract the JSON blob, handling Sonnet 4.6's common shapes:
             #   1. ```json\n{...}\n```        (fenced, possibly with preamble)
