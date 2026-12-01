@@ -72,7 +72,7 @@ supabase/functions/preflight-check/index.ts
 Each PreFlight Check call uses approximately:
 - ~2,000-4,000 input tokens (prompt + sermon text)
 - ~1,000-2,000 output tokens (JSON response)
-- Model: claude-sonnet-4-5-20250929
+- Model: claude-sonnet-5-5
 - Estimated cost: ~$0.02-0.04 per check
 
 ## Troubleshooting

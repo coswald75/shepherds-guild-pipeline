@@ -8,7 +8,7 @@ import anthropic, assemblyai as aai
 from .util import log, retry, USAGE
 
 HAIKU = "claude-haiku-4-5-20251001"
-SONNET = "claude-sonnet-4-5-20250929"
+SONNET = "claude-sonnet-5-5"  # Sonnet 4.5 retired 2026-11-30; official replacement
 _cl = None
 def cl():
     global _cl
@@ -60,7 +60,7 @@ def _ask(model, prompt, usage, tag, max_tokens=700):
         try:
             m = cl().messages.create(model=model, max_tokens=max_tokens, messages=[{"role": "user", "content": prompt}])
             usage.append({"tag": tag, "model": model, "in": m.usage.input_tokens, "out": m.usage.output_tokens})
-            t = m.content[0].text; return json.loads(t[t.find("{"):t.rfind("}") + 1])
+            t = "\n".join(b.text for b in m.content if getattr(b, "type", None) == "text" and getattr(b, "text", None)).strip(); return json.loads(t[t.find("{"):t.rfind("}") + 1])
         except Exception as e:  # noqa: BLE001
             last = e; log.warning(f"{tag} retry {a + 1}: {str(e)[:200]}"); time.sleep(5 * (a + 1))
     raise RuntimeError(f"{tag}: model failed: {last}")

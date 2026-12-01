@@ -25,6 +25,19 @@ except ImportError as e:
 load_dotenv(Path(__file__).parent / ".env", override=True)
 
 
+
+def _message_text(message) -> str:
+    """Join text blocks; skip thinking/other blocks (Sonnet 5.5 adaptive thinking)."""
+    parts = []
+    for block in getattr(message, "content", None) or []:
+        if getattr(block, "type", None) == "text" and getattr(block, "text", None):
+            parts.append(block.text)
+    if not parts:
+        types = [getattr(b, "type", type(b).__name__) for b in (getattr(message, "content", None) or [])]
+        raise RuntimeError(f"no text block in model response (blocks={types})")
+    return "\n".join(parts).strip()
+
+
 def run_preflight(preacher_name: str, sermon_text: str):
     # Get coaching benchmarks from Supabase
     sb = create_client(os.getenv("SUPABASE_URL"), os.getenv("SUPABASE_KEY"))
@@ -128,13 +141,13 @@ Voice rules:
     print("Analyzing sermon against coaching benchmarks...\n")
 
     response = client.messages.create(
-        model="claude-sonnet-4-5-20250929",
+        model="claude-sonnet-5-5",
         max_tokens=4000,
         temperature=0.5,
         messages=[{"role": "user", "content": prompt}]
     )
 
-    raw = response.content[0].text.strip()
+    raw = _message_text(response)
     if raw.startswith("```"):
         lines = raw.split("\n")
         lines = [l for l in lines if not l.strip().startswith("```")]

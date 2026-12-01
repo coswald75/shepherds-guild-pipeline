@@ -62,7 +62,10 @@ load_dotenv()
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-ANTHROPIC_MODEL = "claude-sonnet-4-5-20250929"
+ANTHROPIC_MODEL = "claude-sonnet-5-5"  # Sonnet 4.5 retired 2026-11-30; official replacement
+# Standard Sonnet 5.5 list price (USD per million tokens). Batch is 50% of these.
+INPUT_COST_PER_MTOK = 2.0
+OUTPUT_COST_PER_MTOK = 10.0
 VOYAGE_MODEL = "voyage-3.5"
 VOYAGE_DIMENSIONS = 1024
 SPEC_VERSION = "v3"
@@ -152,6 +155,18 @@ log = logging.getLogger("pipeline")
 # ---------------------------------------------------------------------------
 # Sanitizer helpers
 # ---------------------------------------------------------------------------
+
+def _message_text(message) -> str:
+    """Join text blocks; skip thinking/other blocks (Sonnet 5.5 adaptive thinking)."""
+    parts = []
+    for block in getattr(message, "content", None) or []:
+        if getattr(block, "type", None) == "text" and getattr(block, "text", None):
+            parts.append(block.text)
+    if not parts:
+        types = [getattr(b, "type", type(b).__name__) for b in (getattr(message, "content", None) or [])]
+        raise RuntimeError(f"no text block in model response (blocks={types})")
+    return "\n".join(parts).strip()
+
 def sanitize_enum(value, valid_set, field_name, context=""):
     """Sanitize a single enum value. Returns value if valid, None if not."""
     if value is None:
@@ -327,7 +342,7 @@ def decompose_sermon(
         f"({elapsed:.1f}s)"
     )
 
-    raw_text = response.content[0].text.strip()
+    raw_text = _message_text(response)
 
     if raw_text.startswith("```"):
         raw_text = raw_text.split("\n", 1)[1]
@@ -352,7 +367,7 @@ def decompose_sermon(
         "output_tokens": output_tokens,
         "processing_seconds": round(elapsed, 1),
         "processing_cost_usd": round(
-            (input_tokens / 1_000_000 * 3.0) + (output_tokens / 1_000_000 * 15.0),
+            (input_tokens / 1_000_000 * INPUT_COST_PER_MTOK) + (output_tokens / 1_000_000 * OUTPUT_COST_PER_MTOK),
             4
         ),
         "decomposed_at": datetime.utcnow().isoformat() + "Z"

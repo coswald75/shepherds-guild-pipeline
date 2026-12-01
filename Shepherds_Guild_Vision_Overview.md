@@ -1119,7 +1119,7 @@ load_dotenv()
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-ANTHROPIC_MODEL = "claude-sonnet-4-5-20250929"
+ANTHROPIC_MODEL = "claude-sonnet-5-5"  # Sonnet 4.5 retired 2026-11-30; official replacement
 VOYAGE_MODEL = "voyage-3.5"
 VOYAGE_DIMENSIONS = 1024
 SPEC_VERSION = "v3"
@@ -1409,7 +1409,7 @@ def decompose_sermon(
         "output_tokens": output_tokens,
         "processing_seconds": round(elapsed, 1),
         "processing_cost_usd": round(
-            (input_tokens / 1_000_000 * 3.0) + (output_tokens / 1_000_000 * 15.0),
+            (input_tokens / 1_000_000 * 2.0) + (output_tokens / 1_000_000 * 10.0),
             4
         ),
         "decomposed_at": datetime.utcnow().isoformat() + "Z"
@@ -2017,14 +2017,14 @@ load_dotenv()
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
-ANTHROPIC_MODEL = "claude-sonnet-4-5-20250929"
+ANTHROPIC_MODEL = "claude-sonnet-5-5"  # Sonnet 4.5 retired 2026-11-30; official replacement
 VOYAGE_MODEL = "voyage-3.5"
 VOYAGE_DIMENSIONS = 1024
 SPEC_VERSION = "v3"
 
 # Batch API pricing (50% of standard rates)
-BATCH_INPUT_COST_PER_MTOK = 1.5   # Standard is $3.0
-BATCH_OUTPUT_COST_PER_MTOK = 7.5  # Standard is $15.0
+BATCH_INPUT_COST_PER_MTOK = 1.0   # Standard is $2.0 (Sonnet 5.5)
+BATCH_OUTPUT_COST_PER_MTOK = 5.0  # Standard is $10.0 (Sonnet 5.5)
 
 # Rate limiting for embed stage
 EMBED_BATCH_SIZE = 32
@@ -3254,7 +3254,7 @@ pipeline/
 ## Pipeline Stages
 
 ### Stage 1: Decompose
-- Sends transcript to Claude Sonnet 4.5 with the v3 spec as system prompt
+- Sends transcript to Claude Sonnet 5.5 with the v3 spec as system prompt
 - Receives structured JSON conforming to the decomposition spec
 - Saves JSON to `output/` directory (always, for audit trail and QA)
 - Attaches pipeline metadata: model, token counts, cost, timestamp
@@ -3276,7 +3276,7 @@ pipeline/
 
 | Component | Cost per sermon |
 |-----------|----------------|
-| Decomposition (Sonnet 4.5) | ~$0.30-0.40 |
+| Decomposition (Sonnet 5.5, $2 / $10 per MTok; batch 50% off) | about $0.15–$0.31, depending on thinking tokens |
 | Embeddings (Voyage 3.5) | ~$0.01 |
 | Supabase | Free tier / negligible |
 | **Total** | **~$0.31-0.41** |

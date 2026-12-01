@@ -62,7 +62,7 @@ pipeline/
 ## Pipeline Stages
 
 ### Stage 1: Decompose
-- Sends transcript to Claude Sonnet 4.5 with the v3 spec as system prompt
+- Sends transcript to Claude Sonnet 5.5 with the v3 spec as system prompt
 - Receives structured JSON conforming to the decomposition spec
 - Saves JSON to `output/` directory (always, for audit trail and QA)
 - Attaches pipeline metadata: model, token counts, cost, timestamp
@@ -84,7 +84,7 @@ pipeline/
 
 | Component | Cost per sermon |
 |-----------|----------------|
-| Decomposition (Sonnet 4.5) | ~$0.30-0.40 |
+| Decomposition (Sonnet 5.5, $2 / $10 per MTok; batch 50% off) | about $0.15–$0.31, depending on thinking tokens |
 | Embeddings (Voyage 3.5) | ~$0.01 |
 | Supabase | Free tier / negligible |
 | **Total** | **~$0.31-0.41** |

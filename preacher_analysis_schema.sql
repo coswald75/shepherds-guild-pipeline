@@ -108,7 +108,7 @@ CREATE TABLE IF NOT EXISTS preacher_analysis (
 
     -- ── Metadata ──
     generated_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-    generation_model    TEXT NOT NULL DEFAULT 'claude-sonnet-4-5-20250929',
+    generation_model    TEXT NOT NULL DEFAULT 'claude-sonnet-5-5',
     generation_version  TEXT NOT NULL DEFAULT '1.0',
 
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),

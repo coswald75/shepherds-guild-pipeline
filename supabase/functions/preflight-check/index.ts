@@ -156,7 +156,7 @@ Voice rules:
         "anthropic-version": "2023-06-01",
       },
       body: JSON.stringify({
-        model: "claude-sonnet-4-5-20250929",
+        model: "claude-sonnet-5-5",
         max_tokens: 4000,
         temperature: 0.5,
         messages: [{ role: "user", content: prompt }],
@@ -173,7 +173,12 @@ Voice rules:
     }
 
     const claudeData = await claudeRes.json();
-    let raw = claudeData.content[0].text.trim();
+    const textBlocks = (claudeData.content || []).filter((b: { type?: string; text?: string }) => b?.type === "text" && b.text).map((b: { text: string }) => b.text);
+    if (!textBlocks.length) {
+      const types = (claudeData.content || []).map((b: { type?: string }) => b?.type);
+      throw new Error(`no text block in model response (blocks=${types})`);
+    }
+    let raw = textBlocks.join("\n").trim();
 
     // Strip markdown fences if present
     if (raw.startsWith("```")) {
