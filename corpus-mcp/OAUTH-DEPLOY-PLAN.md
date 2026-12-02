@@ -83,7 +83,7 @@ curl -s "$URL/oauth/authorize?client_id=BOGUS&redirect_uri=http://localhost/x&re
 # Old MCP path with your existing token still works
 curl -s -X POST "$URL" \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer sst_bMvZmaJB0tZfJDtiaLPeIv5_GH7v-fJmeUbbPeOobl4" \
+  -H "Authorization: Bearer $CORPUS_MCP_TOKEN" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' \
   | python3 -m json.tool | head -20
 ```
